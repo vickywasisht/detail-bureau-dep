@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import { createPortal } from 'react-dom'
 import { PACKAGE_INCLUDES } from '@/lib/package-details'
 
 export interface ServiceDetails {
@@ -87,7 +88,7 @@ function Modal({ service, onClose }: { service: ServiceDetails; onClose: () => v
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-4"
       onClick={onClose}
     >
       <div
@@ -212,7 +213,11 @@ export default function ServiceDetailsButton({
   return (
     <>
       <button type="button" onClick={() => setOpen(true)} className={className}>{label}</button>
-      {open && <Modal service={service} onClose={() => setOpen(false)} />}
+      {/* Portal: render under <body> so no parent card (animation/transform/overflow) can trap the modal */}
+      {open && createPortal(
+        <Modal service={service} onClose={() => setOpen(false)} />,
+        document.body
+      )}
     </>
   )
 }
